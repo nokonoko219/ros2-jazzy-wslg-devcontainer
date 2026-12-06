@@ -15,7 +15,7 @@
 #>
 
 param(
-    [int[]]$Ports = @(4001, 4002),
+    [string[]]$Ports = @("4001", "4002"),
     [switch]$AllowAllWslInbound
 )
 
@@ -61,7 +61,29 @@ networkingMode=mirrored
 }
 
 $wslVmCreatorId = "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}"
-$portStrings = $Ports | ForEach-Object { $_.ToString() }
+
+# Normalize ports so both "-File ... -Ports 4001,4002" (single string) and direct array calls work.
+$portStrings = @()
+foreach ($entry in $Ports) {
+    foreach ($token in ($entry -split '[,\s]+')) {
+        $t = $token.Trim()
+        if ($t -ne "") {
+            if ($t -match '^(\d+)(-(\d+))?$') {
+                $startPort = [int]$Matches[1]
+                $endPort = if ($Matches[3]) { [int]$Matches[3] } else { $startPort }
+                if ($startPort -lt 1 -or $startPort -gt 65535 -or $endPort -lt 1 -or $endPort -gt 65535 -or $startPort -gt $endPort) {
+                    Write-Error "Invalid port or range: '$t' (must be 1-65535)."
+                    exit 1
+                }
+                $portStrings += $t
+            } else {
+                Write-Error "Invalid port specification: '$t' (expected port number like 4002 or range like 4001-4002)."
+                exit 1
+            }
+        }
+    }
+}
+$portStrings = [string[]]$portStrings
 
 Write-Host "[2/3] Configuring Hyper-V Firewall (WSL2 inbound UDP) ..." -ForegroundColor Cyan
 if ($AllowAllWslInbound) {

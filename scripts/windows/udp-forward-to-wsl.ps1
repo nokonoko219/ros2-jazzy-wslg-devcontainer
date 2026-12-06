@@ -14,13 +14,29 @@
 #>
 
 param(
-    [int[]]$Ports = @(4002),
+    [string[]]$Ports = @("4002"),
     [string]$WslDistro = "Ubuntu-24.04",
     [string]$TargetIp = "",
     [switch]$ShowPackets
 )
 
 $ErrorActionPreference = "Stop"
+
+# Normalize ports so both "-File ... -Ports 4001,4002" and direct array calls work.
+$portNumbers = @()
+foreach ($entry in $Ports) {
+    foreach ($token in ($entry -split '[,\s]+')) {
+        $t = $token.Trim()
+        if ($t -ne "") {
+            $num = 0
+            if (-not [int]::TryParse($t, [ref]$num) -or $num -lt 1 -or $num -gt 65535) {
+                Write-Error "Invalid port: '$t' (must be 1-65535)."
+                exit 1
+            }
+            $portNumbers += $num
+        }
+    }
+}
 
 if ([string]::IsNullOrWhiteSpace($TargetIp)) {
     Write-Host "Detecting WSL2 IP for distro '$WslDistro'..." -ForegroundColor Cyan
@@ -32,11 +48,11 @@ if ([string]::IsNullOrWhiteSpace($TargetIp)) {
     $TargetIp = ($rawIp.Trim() -split "\s+")[0]
 }
 
-Write-Host "Forwarding UDP ports [$($Ports -join ', ')] -> ${TargetIp} (Ctrl+C to stop)" -ForegroundColor Green
+Write-Host "Forwarding UDP ports [$($portNumbers -join ', ')] -> ${TargetIp} (Ctrl+C to stop)" -ForegroundColor Green
 
 $jobs = @()
 try {
-    foreach ($port in $Ports) {
+    foreach ($port in $portNumbers) {
         $jobs += Start-Job -ScriptBlock {
             param($ListenPort, $DestIp, $VerboseLog)
             $listener = New-Object System.Net.Sockets.UdpClient($ListenPort)
