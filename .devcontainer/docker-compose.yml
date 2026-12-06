@@ -23,7 +23,7 @@ services:
       - ROS_DOMAIN_ID=0
     volumes:
       - ..:/workspaces/ros2-dev:cached
-      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg/.X11-unix:/tmp/.X11-unix
       - /mnt/wslg:/mnt/wslg
       - /usr/lib/wsl:/usr/lib/wsl:ro
     stdin_open: true
