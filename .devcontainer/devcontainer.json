@@ -1,0 +1,25 @@
+{
+  "name": "ROS 2 Jazzy C++ (WSLg GPU + Netshoot)",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "ros2",
+  "runServices": [
+    "ros2",
+    "netshoot"
+  ],
+  "workspaceFolder": "/workspaces/ros2-dev",
+  "remoteUser": "dev",
+  "updateRemoteUserUID": true,
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "postCreateCommand": "mkdir -p ros2_ws/src",
+  "shutdownAction": "stopCompose"
+}

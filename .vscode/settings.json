@@ -1,0 +1,10 @@
+{
+  "C_Cpp.default.compilerPath": "/usr/bin/g++",
+  "C_Cpp.default.cppStandard": "c++17",
+  "C_Cpp.default.includePath": [
+    "${workspaceFolder}/ros2_ws/src/**",
+    "/opt/ros/jazzy/include/**",
+    "${workspaceFolder}/ros2_ws/install/**"
+  ],
+  "files.eol": "\n"
+}
