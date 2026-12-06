@@ -5,6 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Core C++ / ROS 2 dev tools, sudo, Mesa D3D12 (WSLg GPU acceleration), and network tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
+    bash-completion \
     build-essential cmake gdb git \
     wget curl ca-certificates procps \
     python3-colcon-common-extensions \
@@ -51,6 +52,8 @@ RUN if id -u ubuntu >/dev/null 2>&1; then \
     && echo "${USERNAME}:pass" | chpasswd \
     && printf '\nsource /opt/ros/jazzy/setup.bash\nif [ -f /workspaces/ros2-dev/ros2_ws/install/setup.bash ]; then\n  source /workspaces/ros2-dev/ros2_ws/install/setup.bash\nfi\n' >> /home/${USERNAME}/.bashrc \
     && chown ${USERNAME}:${USERNAME} /home/${USERNAME}/.bashrc
+
+COPY --chown=${USERNAME}:${USERNAME} inputrc /home/${USERNAME}/.inputrc
 
 USER ${USERNAME}
 WORKDIR /workspaces/ros2-dev
